@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-ticarət Sistemi - Arxitektura və CI/CD Sənədləşməsi</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.3);
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 20px;
+            text-align: center;
+            border-bottom: 5px solid #ffd700;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        nav {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-bottom: 2px solid #ddd;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: #667eea;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        nav a:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .nav-section {
+            display: flex;
+            gap: 10px;
+            margin-right: 20px;
+        }
+
+        .content {
+            padding: 40px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 40px;
+        }
+
+        section {
+            scroll-margin-top: 60px;
+        }
+
+        h2 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        h3 {
+            color: #764ba2;
+            font-size: 1.5em;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+
+        h4 {
+            color: #555;
+            font-size: 1.2em;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .comparison-table thead {
+            background: #667eea;
+            color: white;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .comparison-table tbody tr:hover {
+            background: #f5f5f5;
+        }
+
+        .comparison-table tbody tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        .mermaid-container {
+            background: #f8f9fa;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 30px 0;
+            overflow-x: auto;
+            display: flex;
+            justify-content: center;
+        }
+
+        .mermaid {
+            display: flex;
+            justify-content: center;
+        }
+
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            color: #d63384;
+        }
+
+        pre {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            line-height: 1.5;
+        }
+
+        pre code {
+            color: #d4d4d4;
+            background: none;
+            padding: 0;
+        }
+
+        .keyword { color: #569cd6; }
+        .string { color: #ce9178; }
+        .number { color: #b5cea8; }
+        .function { color: #dcdcaa; }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .success-box {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .warning-box {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .feature-list {
+            list-style: none;
+            margin: 20px 0;
+        }
+
+        .feature-list li {
+            padding: 10px 0;
+            padding-left: 30px;
+            position: relative;
+        }
+
+        .feature-list li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #4caf50;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .tech-stack {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .tech-item {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .tech-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .tech-item strong {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+
+        .steps {
+            counter-reset: step;
+            list-style: none;
+            margin: 20px 0;
+        }
+
+        .steps li {
+            counter-increment: step;
+            margin-bottom: 20px;
+            padding-left: 50px;
+            position: relative;
+        }
+
+        .steps li:before {
+            content: counter(step);
+            position: absolute;
+            left: 0;
+            top: 0;
+            background: #667eea;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        footer {
+            background: #f8f9fa;
+            color: #666;
+            text-align: center;
+            padding: 30px 20px;
+            border-top: 2px solid #ddd;
+            margin-top: 40px;
+        }
+
+        .toc {
+            background: #f8f9fa;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 30px 0;
+        }
+
+        .toc h3 {
+            margin-top: 0;
+        }
+
+        .toc ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .toc li {
+            margin: 8px 0;
+        }
+
+        .toc a {
+            color: #667eea;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .toc a:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            margin-right: 10px;
+            margin-bottom: 5px;
+        }
+
+        .badge.warning {
+            background: #ff9800;
+        }
+
+        .badge.success {
+            background: #4caf50;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            nav {
+                flex-direction: column;
+            }
+
+            .nav-section {
+                flex-direction: column;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .tech-stack {
+                grid-template-columns: 1fr;
+            }
+
+            pre {
+                font-size: 0.85em;
+            }
+        }
+
+        .highlight {
+            background: #fffacd;
+            padding: 2px 4px;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏪 E-ticarət Sistemi</h1>
+            <p>Arxitektura və CI/CD Sənədləşməsi - Laboratoriya İşləri 6 və 7</p>
+        </header>
+
+        <nav>
+            <div class="nav-section">
+                <strong>Laboratoriya İşi 6:</strong>
+                <a href="#architecture-overview">Arxitektura</a>
+                <a href="#monolit-vs-microservices">Monolit vs Mikroservis</a>
+                <a href="#modules">Modullar</a>
+                <a href="#components">Komponentlər</a>
+                <a href="#data-flow">Məlumat Axını</a>
+            </div>
+            <div class="nav-section">
+                <strong>Laboratoriya İşi 7:</strong>
+                <a href="#git-workflow">Git Workflow</a>
+                <a href="#build">Build</a>
+                <a href="#testing">Testing</a>
+                <a href="#deployment">Deployment</a>
+                <a href="#pipeline">Pipeline</a>
+            </div>
+        </nav>
+
+        <div class="content">
+            <!-- LABORATORIYA İŞİ 6 - ARXITEKTURA -->
+            <section id="architecture-overview">
+                <h2>📐 Laboratoriya İşi 6: E-ticarət Sistemi Arxitekturası</h2>
+                
+                <div class="toc">
+                    <h3>📋 Mündəricət</h3>
+                    <ul>
+                        <li><a href="#monolit-vs-microservices">Monolit vs Mikroservis Yanaşmalarının Müqayisəsi</a></li>
+                        <li><a href="#modules">Əsas Modulların Siyahısı</a></li>
+                        <li><a href="#architecture-model">Seçilmiş Arxitektura Modeli</a></li>
+                        <li><a href="#components">Komponent Diaqramı</a></li>
+                        <li><a href="#data-flow">Modullar Arası Məlumat Axını</a></li>
+                        <li><a href="#tech-stack">Texnoloji Stack</a></li>
+                    </ul>
+                </div>
+
+                <section id="monolit-vs-microservices">
+                    <h3>Monolit vs Mikroservis Yanaşmalarının Müqayisəsi</h3>
+                    
+                    <h4>🏗️ Monolit Arxitektura</h4>
+                    <div class="info-box">
+                        <strong>Tərif:</strong> Bütün funksiyalar bir tək proqram prosesində birləşdirilir
+                    </div>
+
+                    <h4>✅ Üstünlükləri:</h4>
+                    <ul class="feature-list">
+                        <li>Sadə deployment</li>
+                        <li>Daha az şəbəkə gecikməsi</li>
+                        <li>İlkin inkişaf sürətlisi</li>
+                        <li>Debugging asandır</li>
+                    </ul>
+
+                    <h4>❌ Çatışmazlıqları:</h4>
+                    <ul class="feature-list" style="list-style: none;">
+                        <li style="color: #d32f2f;">Miqyaslanması çətindir</li>
+                        <li style="color: #d32f2f;">Bir hissənin xətası bütün sistemi poza bilər</li>
+                        <li style="color: #d32f2f;">Texnologiya dəyişdirmə çətin</li>
+                        <li style="color: #d32f2f;">Böyük codebase idarə edilməsi çətindir</li>
+                    </ul>
+
+                    <hr style="margin: 30px 0; border: none; border-top: 2px dashed #ddd;">
+
+                    <h4>🔗 Mikroservis Arxitektura</h4>
+                    <div class="info-box">
+                        <strong>Tərif:</strong> Hər xidmət müstəqil prosesdə və verilənlər bazasında işləyir
+                    </div>
+
+                    <h4>✅ Üstünlükləri:</h4>
+                    <ul class="feature-list">
+                        <li>Müstəqil miqyaslanma</li>
+                        <li>Xətaya daha davam qabiliyyətli</li>
+                        <li>Texnologiya seçim azadlığı</li>
+                        <li>Komanda müstəqilliyi</li>
+                    </ul>
+
+                    <h4>❌ Çatışmazlıqları:</h4>
+                    <ul class="feature-list" style="list-style: none;">
+                        <li style="color: #d32f2f;">Kompleks deployment</li>
+                        <li style="color: #d32f2f;">Şəbəkə gecikməsi artır</li>
+                        <li style="color: #d32f2f;">Verilənlər tutarlılığı çətin</li>
+                        <li style="color: #d32f2f;">Operational overhead yüksəkdir</li>
+                    </ul>
+
+                    <div class="success-box" style="margin-top: 30px;">
+                        <strong>💡 E-ticarət Sistemi üçün Seçim:</strong> <span class="highlight">Modular Monolit + Servis Yönü</span>
+                        <p>Böyümə ilə birlikdə, ilkin etapda modul əsaslı monolit arxitektura seçilmişdir. Bu sistem birgə verilənlər bazası ilə işləyərkən, müstəqil modullar vasitəsilə strukturlandırılmışdır.</p>
+                    </div>
+                </section>
+
+                <section id="modules">
+                    <h3>📦 Əsas Modulların Siyahısı</h3>
+                    <p>E-ticarət sistemi aşağıdakı 9 əsas moduldan ibarətdir:</p>
+
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>№</th>
+                                <th>Modul Adı</th>
+                                <th>Funksiyaları</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1</td>
+                                <td><strong>👤 User Management</strong></td>
+                                <td>Qeydiyyat, giriş, profil idarəsi, səlahiyyətlər və roller</td>
+                            </tr>
+                            <tr>
+                                <td>2</td>
+                                <td><strong>📦 Product Catalog</strong></td>
+                                <td>Məhsulların əlavə/redaktəsi, kateqoriya idarəsi, axtarış və filtər</td>
+                            </tr>
+                            <tr>
+                                <td>3</td>
+                                <td><strong>🛒 Shopping Cart</strong></td>
+                                <td>Məhsulların əlavə/silmə, kəmiyyət dəyişdirmə, vəziyyət idarəsi</td>
+                            </tr>
+                            <tr>
+                                <td>4</td>
+                                <td><strong>📋 Order Management</strong></td>
+                                <td>Sifariş yaradılması, vəziyyət izləməsi, sifariş tarixi</td>
+                            </tr>
+                            <tr>
+                                <td>5</td>
+                                <td><strong>💳 Payment Processing</strong></td>
+                                <td>Ödəniş metodlarının idarəsi, ödəniş keçərmə, tranzaksiya qeydi</td>
+                            </tr>
+                            <tr>
+                                <td>6</td>
+                                <td><strong>📊 Inventory Management</strong></td>
+                                <td>Stok izləməsi, ehtiyat yeniləmə, low-stock alerts</td>
+                            </tr>
+                            <tr>
+                                <td>7</td>
+                                <td><strong>🚚 Shipping Management</strong></td>
+                                <td>Göndəriş metodları, sifariş izləməsi, çatdırılma hesablanması</td>
+                            </tr>
+                            <tr>
+                                <td>8</td>
+                                <td><strong>🔔 Notification Service</strong></td>
+                                <td>Email, SMS və in-app bildirişləri</td>
+                            </tr>
+                            <tr>
+                                <td>9</td>
+                                <td><strong>👨‍💼 Admin Dashboard</strong></td>
+                                <td>Sistem statistikası, istifadəçi idarəsi, sifariş idarəsi</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <section id="architecture-model">
+                    <h3>🏛️ Seçilmiş Arxitektura Modeli</h3>
+                    <h4>Modular Monolit + Servis Yönü (Layered Architecture)</h4>
+
+                    <div class="mermaid-container">
+                        <div class="mermaid">
+graph TB
+    subgraph L1["Presentation Layer (UI)"]
+        WEB["Web Browser"]
+        MOBILE["Mobile App"]
+    end
+    
+    subgraph L2["API Gateway & Controllers"]
+        REST["REST API"]
+        ENDPOINTS["Endpoints"]
+    end
+    
+    subgraph L3["Business Logic Layer"]
+        SERVICES["Services & Use Cases"]
+        RULES["Business Rules"]
+    end
+    
+    subgraph L4["Data Access Layer"]
+        REPO["Repository Pattern"]
+        QUERIES["Query Handlers"]
+    end
+    
+    subgraph L5["Database"]
+        DB["PostgreSQL"]
+    end
+    
+    WEB --> REST
+    MOBILE --> REST
+    REST --> ENDPOINTS
+    ENDPOINTS --> SERVICES
+    RULES --> SERVICES
+    SERVICES --> REPO
+    REPO --> QUERIES
+    QUERIES --> DB
+    
+    style L1 fill:#e3f2fd
+    style L2 fill:#bbdefb
+    style L3 fill:#90caf9
+    style L4 fill:#64b5f6
+    style L5 fill:#42a5f5
+                        </div>
+                    </div>
+
+                    <h4>📊 Seçim Arqumenti:</h4>
+                    <ol class="steps">
+                        <li><strong>İlkin Sadəlik:</strong> Böyümə aşamalarında monolit bəsdir, kompleks deployment infrastrukturu lazım deyil</li>
+                        <li><strong>Mütəşəkkil Strukturu:</strong> Modullar ayrılıb, keçiş mikroservislərə asandır</li>
+                        <li><strong>Özəl Balans:</strong> Təkə başlang pada mikroservislərin yaratdığı overhead-dən qaçılır</li>
+                        <li><strong>Qorunaqlılıq:</strong> Verilənlər tutarlılığı, tranzaksiyalar asandır</li>
+                        <li><strong>Texnologi Seçkinliyi:</strong> Python + Django/FastAPI + PostgreSQL kombinasiyası sübut olunmuşdur</li>
+                    </ol>
+                </section>
+
+                <section id="components">
+                    <h3>🔧 Komponent Diaqramı</h3>
+                    <div class="mermaid-container">
+                        <div class="mermaid">
+graph TB
+    subgraph UI["👥 Presentation Layer"]
+        WEB["Web Browser"]
+        MOBILE["Mobile App"]
+    end
+    
+    subgraph GATEWAY["🌐 API Gateway"]
+        REST["REST API"]
+    end
+    
+    subgraph SERVICE["⚙️ Service Layer"]
+        USER["👤 User Service"]
+        CATALOG["📦 Catalog Service"]
+        CART["🛒 Cart Service"]
+        ORDER["📋 Order Service"]
+        PAYMENT["💳 Payment Service"]
+        INVENTORY["📊 Inventory Service"]
+        SHIPPING["🚚 Shipping Service"]
+        NOTIFY["🔔 Notification Service"]
+        ADMIN["👨‍💼 Admin Service"]
+    end
+    
+    subgraph REPO["🗂️ Repository Layer"]
+        REPO_USER["User Repo"]
+        REPO_CATALOG["Catalog Repo"]
+        REPO_ORDER["Order Repo"]
+        REPO_PAYMENT["Payment Repo"]
+        REPO_INVENTORY["Inventory Repo"]
+        REPO_SHIPPING["Shipping Repo"]
+    end
+    
+    subgraph DATA["💾 Data Layer"]
+        DB["PostgreSQL"]
+        CACHE["Redis Cache"]
+    end
+    
+    WEB --> REST
+    MOBILE --> REST
+    
+    REST --> USER
+    REST --> CATALOG
+    REST --> CART
+    REST --> ORDER
+    REST --> PAYMENT
+    REST --> INVENTORY
+    REST --> SHIPPING
+    REST --> ADMIN
+    
+    USER --> REPO_USER
+    CATALOG --> REPO_CATALOG
+    ORDER --> REPO_ORDER
+    PAYMENT --> REPO_PAYMENT
+    INVENTORY --> REPO_INVENTORY
+    SHIPPING --> REPO_SHIPPING
+    
+    REPO_USER --> DB
+    REPO_CATALOG --> DB
+    REPO_ORDER --> DB
+    REPO_PAYMENT --> DB
+    REPO_INVENTORY --> DB
+    REPO_SHIPPING --> DB
+    
+    ORDER --> NOTIFY
+    PAYMENT --> NOTIFY
+    SHIPPING --> NOTIFY
+    
+    CART --> INVENTORY
+    ORDER --> INVENTORY
+    
+    ORDER --> PAYMENT
+    
+    DB --> CACHE
+                        </div>
+                    </div>
+                </section>
+
+                <section id="data-flow">
+                    <h3>🔄 Modullar Arası Məlumat Axını</h3>
+                    <p>Tipik alış ssenari: müştəri sifariş veriş prosesi</p>
+
+                    <div class="mermaid-container">
+                        <div class="mermaid">
+sequenceDiagram
+    participant User as Müştəri
+    participant Frontend as Frontend
+    participant API as REST API
+    participant Cart as Cart Service
+    participant Inventory as Inventory Svc
+    participant Order as Order Service
+    participant Payment as Payment Svc
+    participant Notification as Notification Svc
+    participant DB as Database
+    
+    User->>Frontend: Məhsulları seçir
+    Frontend->>API: PUT /cart (məhsul əlavə et)
+    API->>Cart: addToCart()
+    Cart->>Inventory: checkStock()
+    Inventory->>DB: query ehtiyat
+    DB-->>Inventory: stok sayı
+    Inventory-->>Cart: mövcuddur ✓
+    Cart->>DB: save cart
+    
+    User->>Frontend: Sifariş ver
+    Frontend->>API: POST /orders
+    API->>Order: createOrder()
+    Order->>Cart: getCart()
+    Cart->>DB: fetch cart items
+    Order->>Inventory: reserveStock()
+    Inventory->>DB: update stock
+    
+    Order->>Payment: processPayment()
+    Payment->>DB: save transaction
+    Payment-->>Order: ödəniş uğurlu
+    
+    Order->>DB: update order status
+    Order->>Notification: sendNotification()
+    Notification-->>User: Email/SMS göndər
+                        </div>
+                    </div>
+
+                    <h4>📍 Məlumat Axını Adımlar:</h4>
+                    <ul class="feature-list">
+                        <li><strong>Səbət Əlavə Etməsi:</strong> User → Frontend → Cart Service → Inventory Service → Database</li>
+                        <li><strong>Sifariş Yaradılması:</strong> Cart Service → Order Service → Payment Service → Database</li>
+                        <li><strong>Ödəniş Emalı:</strong> Order Service → Payment Service → Payment Gateway (External)</li>
+                        <li><strong>Ehtiyat Yeniləməsi:</strong> Order Service → Inventory Service → Database</li>
+                        <li><strong>Bildirişlər:</strong> Order Service → Notification Service → External Services</li>
+                    </ul>
+                </section>
+
+                <section id="tech-stack">
+                    <h3>💻 Texnoloji Stack</h3>
+                    <div class="tech-stack">
+                        <div class="tech-item">
+                            <strong>Backend</strong>
+                            Python + FastAPI / Django
+                        </div>
+                        <div class="tech-item">
+                            <strong>Frontend</strong>
+                            React.js / Vue.js
+                        </div>
+                        <div class="tech-item">
+                            <strong>Database</strong>
+                            PostgreSQL
+                        </div>
+                        <div class="tech-item">
+                            <strong>Cache</strong>
+                            Redis
+                        </div>
+                        <div class="tech-item">
+                            <strong>Message Queue</strong>
+                            RabbitMQ
+                        </div>
+                        <div class="tech-item">
+                            <strong>Containerization</strong>
+                            Docker & Kubernetes
+                        </div>
+                    </div>
+
+                    <div class="success-box" style="margin-top: 30px;">
+                        <strong>✓ Nəticə:</strong> "E-ticarət sistemi" <span class="highlight">modular monolit</span> arxitektura ilə qurulacaqdır. Bu yanaşma ilkin mərhələdə sadəlik və işgüzarlik təmin edərkən, gələcəkdə mikroservislərə keçiş imkanını saxlayır.
+                    </div>
+                </section>
+            </section>
+
+            <!-- LABORATORIYA İŞİ 7 - CI/CD -->
+            <section id="cicd-pipeline">
+                <h2>🚀 Laboratoriya İşi 7: CI/CD və Deployment Planı</h2>
+
+                <div class="toc">
+                    <h3>📋 Mündəricət</h3>
+                    <ul>
+                        <li><a href="#git-workflow">Git Workflow Təsviri</a></li>
+                        <li><a href="#build">Build Mərhələləri</a></li>
+                        <li><a href="#testing">Test Mərhələləri</a></li>
+                        <li><a href="#deployment">Deployment Addımları</a></li>
+                        <li><a href="#pipeline">CI/CD Pipeline Şeması</a></li>
+                        <li><a href="#monitoring">Monitoring və Rollback</a></li>
+                    </ul>
+                </div>
+
+                <section id="git-workflow">
+                    <h3>📝 Git Workflow Təsviri</h3>
+
+                    <h4>Branch Strategy: Git Flow</h4>
+                    <div class="mermaid-container">
+                        <div class="mermaid">
+gitGraph
+    commit id: "Initial commit"
+    branch develop
+    checkout develop
+    commit id: "Feature: User Auth"
+    
+    branch feature/user-auth
+    checkout feature/user-auth
+    commit id: "Add login endpoint"
+    commit id: "Add password hashing"
+    
+    checkout develop
+    merge feature/user-auth
+    
+    branch feature/payment
+    checkout feature/payment
+    commit id: "Payment integration"
+    
+    checkout develop
+    merge feature/payment
+    commit id: "Release prep"
+    
+    branch release/1.0
+    checkout release/1.0
+    commit id: "Version bump"
+    
+    checkout main
+    merge release/1.0
+    tag v1.0.0
+    
+    checkout develop
+    merge release/1.0
+                        </div>
+                    </div>
+
+                    <h4>Branch Qaydaları:</h4>
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Branch</th>
+                                <th>Məqsəd</th>
+                                <th>Elə edən</th>
+                                <th>Birləşdirilir</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>main</code></td>
+                                <td>Production kodu</td>
+                                <td>Release Manager</td>
+                                <td><code>release</code> və <code>hotfix</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>develop</code></td>
+                                <td>Inkişaf branch</td>
+                                <td>Dev komandası</td>
+                                <td>Pull Requests</td>
+                            </tr>
+                            <tr>
+                                <td><code>feature/*</code></td>
+                                <td>Yeni xüsusiyyətlər</td>
+                                <td>Müənnəf</td>
+                                <td><code>develop</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>hotfix/*</code></td>
+                                <td>Production xətası</td>
+                                <td>Lead</td>
+                                <td><code>main</code> və <code>develop</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h4>Commit Qaydasıfıkasiyası:</h4>
+                    <pre><code>[TYPE] Brief description
+
+Detailed explanation if needed
+
+Fixes: #123
+Related: #456</code></pre>
+
+                    <p><strong>Types:</strong> <span class="badge">feat</span> <span class="badge">fix</span> <span class="badge">docs</span> <span class="badge">style</span> <span class="badge">refactor</span> <span class="badge">test</span> <span class="badge">chore</span> <span class="badge">ci</span></p>
+                </section>
+
+                <section id="build">
+                    <h3>🔨 Build Mərhələləri</h3>
+
+                    <h4>Build Pipeline Adımları:</h4>
+                    <div class="mermaid-container">
+                        <div class="mermaid">
+graph LR
+    A["📥 Trigger"] --> B["🔍 Code Checkout"]
+    B --> C["📦 Dependencies"]
+    C --> D["🔨 Compile/Build"]
+    D --> E["⚙️ Config Setup"]
+    E --> F["🐳 Docker Build"]
+    F --> G["📤 Registry Push"]
+    
+    style A fill:#e1f5ff
+    style G fill:#c8e6c9
+                        </div>
+                    </div>
+
+                    <h4>Build Əmrləri:</h4>
+                    <pre><code># 1. Dependency Installation
+pip install -r requirements.txt
+npm install
+
+# 2. Environment Configuration
+cp .env.example .env.development
+
+# 3. Build Process
+python manage.py collectstatic
+npm run build
+
+# 4. Docker Image Creation
+docker build -t ecommerce-api:latest .
+docker build -t ecommerce-web:latest -f Dockerfile.web .
+
+# 5. Push to Registry
+docker push registry.example.com/ecommerce-api:latest</code></pre>
+                </section>
+
+                <section id="testing">
+                    <h3>🧪 Test Mərhələləri</h3>
+
+                    <h4>Test Piramidası:</h4>
+                    <div class="mermaid-container">
+                        <div class="mermaid">
+graph TB
+    A["E2E Tests 5%"]
+    B["Integration Tests 15%"]
+    C["Unit Tests 80%"]
+    
+    C --> B
+    B --> A
+                        </div>
+                    </div>
+
+                    <h4>Test Əmrləri:</h4>
+                    <pre><code># Unit Tests
+pytest tests/unit --cov=app --cov-report=html
+
+# Integration Tests
+pytest tests/integration --cov=app
+
+# E2E Tests
+cypress run
+npx jest tests/e2e
+
+# Load Testing
+locust -f tests/load/locustfile.py --headless -c 100 -r 10 -t 5m</code></pre>
+
+                    <h4>Test Kritik Mərhələlər:</h4>
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Test Tipi</th>
+                                <th>Minimum Coverage</th>
+                                <th>Tool</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Unit</td>
+                                <td>80%</td>
+                                <td>pytest, Jest</td>
+                            </tr>
+                            <tr>
+                                <td>Integration</td>
+                                <td>60%</td>
+                                <td>pytest, Postman</td>
+                            </tr>
+                            <tr>
+                                <td>E2E</td>
+                                <td>Critical paths</td>
+                                <td>Cypress, Selenium</td>
+                            </tr>
+                            <tr>
+                                <td>Performance</td>
+                                <td>&lt; 200ms avg</td>
+                                <td>K6, Locust</td>
+                            </tr>
+                            <tr>
+                                <td>Security</td>
+                                <td>OWASP Top 10</td>
+                                <td>SAST tools</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <section id="deployment">
+                    <h3>🚀 Deployment Addımları</h3>
+
+                    <h4>Deployment Pipeline:</h4>
+                    <div class="mermaid-container">
+                        <div class="mermaid">
+graph TD
+    A["✅ All Tests Pass"] --> B["🏗️ Build Docker Images"]
+    B --> C["📤 Push to Registry"]
+    C --> D["🔐 Security Scan"]
+    D --> E{Approved?}
+    E -->|Staging| F["🚀 Deploy Staging"]
+    E -->|Production| G["🚀 Deploy Production"]
+    F --> H["🧪 Smoke Tests"]
+    G --> I["🧪 Smoke Tests"]
+    H --> J["✓ Staging Ready"]
+    I --> K["✓ Production Ready"]
+    
+    style A fill:#a5d6a7
+    style J fill:#81c784
+    style K fill:#4caf50
+                        </div>
+                    </div>
+
+                    <h4>Staging Deployment:</h4>
+                    <pre><code>kubectl set image deployment/ecommerce-api \
+  ecommerce-api=registry.example.com/ecommerce-api:latest \
+  -n staging
+
+# Verify Deployment
+kubectl rollout status deployment/ecommerce-api -n staging
+
+# Run Smoke Tests
+pytest tests/smoke --target=staging</code></pre>
+
+                    <h4>Production Deployment (Blue-Green):</h4>
+                    <pre><code># Deploy to Green
+kubectl set image deployment/ecommerce-api-green \
+  ecommerce-api=registry.example.com/ecommerce-api:latest \
+  -n production
+
+# Health Check
+curl https://api.example.com/health
+
+# Switch Traffic
+kubectl patch service ecommerce-api \
+  -p '{"spec":{"selector":{"version":"green"}}}' \
+  -n production</code></pre>
+
+                    <h4>Database Migration:</h4>
+                    <pre><code># Backup
+pg_dump ecommerce_prod > backup_$(date +%Y%m%d_%H%M%S).sql
+
+# Run Migrations
+python manage.py migrate --no-input
+
+# Verify
+python scripts/validate_migration.py</code></pre>
+                </section>
+
+                <section id="pipeline">
+                    <h3>⚙️ CI/CD Pipeline Şeması</h3>
+
+                    <h4>Complete CI/CD Workflow:</h4>
+                    <div class="mermaid-container">
+                        <div class="mermaid">
+graph LR
+    A["📝 Git Push"] --> B["🔀 Pull Request"]
+    B --> C["🧹 Lint & Format"]
+    C --> D["🏗️ Build"]
+    D --> E["🧪 Unit Tests"]
+    E --> F["🔐 Security Scan"]
+    F --> G{Tests Pass?}
+    G -->|No| H["❌ Failed"]
+    G -->|Yes| I["✅ Approved"]
+    I --> J["Merge to develop"]
+    J --> K["🚀 Deploy Staging"]
+    K --> L["E2E Tests"]
+    L --> M{Ready for Prod?}
+    M -->|Manual Approval| N["🚀 Deploy Production"]
+    M -->|No| O["⏸️ Hold"]
+    N --> P["🧪 Smoke Tests"]
+    P --> Q["📊 Monitor"]
+    
+    style H fill:#ffcdd2
+    style P fill:#a5d6a7
+    style Q fill:#81c784
+                        </div>
+                    </div>
+
+                    <h4>GitHub Actions Workflow Highlights:</h4>
+                    <div class="info-box">
+                        <strong>Jobs:</strong>
+                        <ul style="margin-top: 10px; margin-left: 20px;">
+                            <li><strong>lint-and-test</strong> - Linting, unit tests, coverage upload</li>
+                            <li><strong>build-and-push</strong> - Docker build and push to registry</li>
+                            <li><strong>deploy-staging</strong> - Deploy to staging environment</li>
+                            <li><strong>deploy-production</strong> - Deploy to production with approval</li>
+                            <li><strong>monitoring</strong> - Health checks and alerts</li>
+                        </ul>
+                    </div>
+
+                    <h4>Workflow Əmrləri (YAML Snippet):</h4>
+                    <pre><code>name: E-Commerce CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop, release/* ]
+  pull_request:
+    branches: [ develop ]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Set up Python
+        uses: actions/setup-python@v4
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Run tests
+        run: pytest --cov=app
+      - name: Upload coverage
+        uses: codecov/codecov-action@v3
+
+  build-and-push:
+    needs: lint-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Build and push
+        uses: docker/build-push-action@v4
+        with:
+          push: true
+          tags: registry.example.com/ecommerce-api:latest</code></pre>
+                </section>
+
+                <section id="monitoring">
+                    <h3>📊 Monitoring və Alert Sistemi</h3>
+
+                    <h4>Monitoring Architecture:</h4>
+                    <div class="mermaid-container">
+                        <div class="mermaid">
+graph TB
+    A["Application"] --> B["Prometheus"]
+    A --> C["ELK Stack"]
+    B --> D["Grafana"]
+    C --> E["Kibana"]
+    D --> F["Alert Manager"]
+    E --> F
+    F --> G["Slack/Email"]
+    
+    style G fill:#ffab91
+                        </div>
+                    </div>
+
+                    <h4>Key Metrics:</h4>
+                    <ul class="feature-list">
+                        <li>API Response Time: &lt; 200ms</li>
+                        <li>Error Rate: &lt; 0.5%</li>
+                        <li>Availability: &gt; 99.9%</li>
+                        <li>Database Connection Pool: &lt; 80% utilization</li>
+                    </ul>
+
+                    <h4>Rollback Stratejisi:</h4>
+                    <div class="mermaid-container">
+                        <div class="mermaid">
+graph TD
+    A["⚠️ Issue Detected"] --> B{Severity?}
+    B -->|Critical| C["Immediate Rollback"]
+    B -->|Non-Critical| D["Rollback Plan"]
+    C --> E["Switch to Previous"]
+    D --> E
+    E --> F["Database Rollback"]
+    F --> G["Clear Cache"]
+    G --> H["Notify Team"]
+    H --> I["Post-Mortem"]
+    
+    style A fill:#ffcdd2
+    style H fill:#fff9c4
+    style I fill:#e1bee7
+                        </div>
+                    </div>
+
+                    <div class="success-box">
+                        <strong>✓ Pipeline Xülasəsi:</strong>
+                        <ul style="margin-top: 10px; margin-left: 20px;">
+                            <li>Otomatik Testing: Hər push-da unit, integration və E2E testləri</li>
+                            <li>Staging Deployment: Əsas branch-ə merge-dən sonra avtomatik</li>
+                            <li>Production Deployment: Manual approval ilə həyata keçirilir</li>
+                            <li>Monitoring: Real-time health checks və alert-lər</li>
+                            <li>Rollback: Zəruriyyət halında tez geri dönmə imkanı</li>
+                        </ul>
+                    </div>
+                </section>
+            </section>
+
+            <!-- XÜLASA -->
+            <section style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 40px; border-radius: 8px; margin-top: 40px;">
+                <h2 style="color: white; border-bottom-color: white;">📝 Nəticə</h2>
+                <p style="font-size: 1.1em; line-height: 1.8;">
+                    <strong>"E-ticarət sistemi"</strong> layihəsi iki laboratoriya işinin nəticəsi olaraq:
+                </p>
+                <ul style="margin-left: 30px; margin-top: 20px;">
+                    <li><strong>Arxitektura:</strong> Modular monolit əsaslı, 9 müstəqil moduldan ibarət sistem</li>
+                    <li><strong>Scalability:</strong> Gələcəkdə mikroservislərə keçiş imkanı ilə hazırlanıb</li>
+                    <li><strong>Deployment:</strong> GitFlow əsaslı CI/CD pipeline ilə otomatikləşdirilmişdir</li>
+                    <li><strong>Quality:</strong> Unit, Integration və E2E testləri ilə test piramidası təmin edilir</li>
+                    <li><strong>Reliability:</strong> Staging, Production və rollback strategiyası ilə yüksək əlçatanlıq təmin olunur</li>
+                </ul>
+                <p style="font-size: 1.05em; margin-top: 20px; font-weight: 500;">
+                    ✅ Bu sənədləşmə DevOps best practices və Continuous Delivery prinsiplərinə tam uyğundur.
+                </p>
+            </section>
+        </div>
+
+        <footer>
+            <p><strong>E-ticarət Sistemi - Laboratoriya İşləri 6 və 7</strong></p>
+            <p>Arxitektura Qurulması və CI/CD Deployment Planı</p>
+            <p style="margin-top: 15px; color: #999;">Sənəd hazırlanma tarixi: 20 May 2026</p>
+            <p style="color: #999;">Tərtib edilən sənəd: <code>documentation.html</code></p>
+        </footer>
+    </div>
+
+    <script>
+        mermaid.initialize({ startOnLoad: true, theme: 'default' });
+        mermaid.contentLoaded();
+
+        // Smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        // Add animation to mermaid containers
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        });
+
+        document.querySelectorAll('.mermaid-container').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(20px)';
+            el.style.transition = 'all 0.5s ease-out';
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
